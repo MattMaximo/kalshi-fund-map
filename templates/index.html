@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalshi fund market map</title>
+<style>
+:root{--g:#00B67A;--gd:#009966;--bg:#fff;--tx:#0f1115;--mu:#6b7280;--ln:#eceef1;--card:#fff;--soft:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--ln)}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px}
+.logo{font-weight:800;font-size:22px;color:var(--g);letter-spacing:-.5px;white-space:nowrap}.logo span{color:var(--tx);font-weight:600;font-size:13px;margin-left:8px;opacity:.6}
+.search{flex:1;max-width:520px;display:flex;align-items:center;background:var(--soft);border-radius:999px;padding:8px 14px;gap:8px}
+.search input{border:0;background:transparent;outline:0;font-size:14px;width:100%}
+.stats{margin-left:auto;font-size:12px;color:var(--mu);white-space:nowrap}
+.tabs{display:flex;gap:4px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.tab{padding:10px 12px;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--tx)}.tab.on{color:var(--tx);border-color:var(--tx)}
+.wrap{display:flex;gap:24px;padding:20px}
+aside{width:250px;flex-shrink:0;position:sticky;top:110px;align-self:flex-start;max-height:calc(100vh - 130px);overflow:auto}
+.sub{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer;color:#374151}
+.sub:hover{background:var(--soft)}.sub.on{background:#e8f8f1;color:var(--gd);font-weight:600}
+.sub small{color:var(--mu);font-weight:500;white-space:nowrap}
+main{flex:1;min-width:0}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.bar h2{margin:0;font-size:20px;letter-spacing:-.3px}.bar .meta{color:var(--mu);font-size:13px}
+.bar select{margin-left:auto;border:1px solid var(--ln);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card);transition:box-shadow .15s,border-color .15s;text-decoration:none;color:inherit}
+.card:hover{box-shadow:0 4px 18px rgba(0,0,0,.07);border-color:#dfe2e6}
+.ct{display:flex;gap:10px;align-items:flex-start}
+.ic{width:36px;height:36px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;font-size:18px;background:var(--soft)}
+.ttl{font-weight:650;font-size:15px;line-height:1.3}
+.tag{font-size:11px;color:var(--mu);margin-top:3px}
+.oc{display:flex;align-items:center;gap:8px;font-size:13px}
+.oc .l{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
+.oc .p{font-weight:700;width:42px;text-align:right}
+.pill{font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px}
+.y{background:#e8f8f1;color:var(--gd)}.n{background:#fdecef;color:#d23b5a}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:var(--mu);border-top:1px solid var(--ln);padding-top:8px}
+.more{display:block;margin:20px auto;border:1px solid var(--ln);background:#fff;border-radius:999px;padding:10px 22px;font-weight:600;cursor:pointer}
+.more:hover{background:var(--soft)}.empty{color:var(--mu);padding:40px;text-align:center}
+@media(max-width:760px){aside{display:none}.stats{display:none}}
+</style></head><body>
+<header><div class="top"><div class="logo">kalshi<span>fund map</span></div>
+<div class="search">🔍<input id="q" placeholder="Search markets, tickers, companies…"></div>
+<div class="stats" id="stats"></div></div><div class="tabs" id="tabs"></div></header>
+<div class="wrap"><aside id="side"></aside><main><div class="bar"><h2 id="h"></h2><span class="meta" id="m"></span>
+<select id="sort"><option value="oi">Open interest</option><option value="v">24h volume</option><option value="n">Most markets</option><option value="t">A–Z</option></select></div>
+<div class="grid" id="g"></div><button class="more" id="more">Show more</button></main></div>
+<script>
+const D=__DATA__;
+const ICON={"Elections & politics":"🗳️","Markets & assets":"📈","Company & industry":"🏢","Macro & rates":"🏦","Policy & regulation":"📜","Science, health & climate":"🔬","Geopolitics":"🌍"};
+const money=x=>x>=1e6?"$"+(x/1e6).toFixed(1)+"M":x>=1e3?"$"+Math.round(x/1e3)+"K":"$"+Math.round(x);
+const short=s=>s.replace(/\s*\(.*\)\s*$/,"");
+let st={b:"All",sc:null,q:"",sort:"oi",lim:60};
+const buckets={};D.forEach(d=>{(buckets[d.b]??=[]).push(d)});
+const order=Object.keys(buckets).sort((a,b)=>sum(buckets[b])-sum(buckets[a]));
+function sum(a){return a.reduce((s,d)=>s+d.oi,0)}
+document.getElementById("stats").textContent=D.length.toLocaleString()+" in-scope series · "+money(sum(D))+" open interest";
+function tabs(){const t=document.getElementById("tabs");t.innerHTML="";["All",...order].forEach(b=>{const e=document.createElement("div");e.className="tab"+(st.b==b?" on":"");e.textContent=(ICON[b]?ICON[b]+" ":"")+b;e.onclick=()=>{st.b=b;st.sc=null;st.lim=60;render()};t.appendChild(e)})}
+function pool(){let a=st.b=="All"?D:buckets[st.b];const q=st.q.toLowerCase().trim();if(q)a=a.filter(d=>(d.t+" "+d.e+" "+d.s+" "+d.sc+" "+d.k+" "+d.o.map(o=>o[0]).join(" ")).toLowerCase().includes(q));return a}
+function side(a){const s=document.getElementById("side");const g={};a.forEach(d=>{const k=st.b=="All"?d.b:d.sc;(g[k]??=[]).push(d)});
+s.innerHTML="";const all=document.createElement("div");all.className="sub"+(st.sc?"":" on");all.innerHTML=`<span>All topics</span><small>${money(sum(a))}</small>`;all.onclick=()=>{st.sc=null;st.lim=60;render()};s.appendChild(all);
+Object.entries(g).sort((x,y)=>sum(y[1])-sum(x[1])).forEach(([k,v])=>{const e=document.createElement("div");e.className="sub"+(st.sc==k?" on":"");e.innerHTML=`<span>${short(k)}</span><small>${v.length} · ${money(sum(v))}</small>`;e.title=k;e.onclick=()=>{st.sc=k;st.lim=60;render()};s.appendChild(e)})}
+function card(d){const o=d.o.length?d.o.map(([l,p])=>`<div class="oc"><span class="l">${esc(l)}</span><span class="p">${p}%</span><span class="pill y">Yes</span><span class="pill n">No</span></div>`).join(""):`<div class="oc"><span class="l" style="color:#9ca3af">No quotes yet</span></div>`;
+return `<a class="card" href="${d.u}" target="_blank" rel="noopener"><div class="ct"><div class="ic">${ICON[d.b]||"•"}</div><div><div class="ttl">${esc(d.e)}</div><div class="tag">${esc(short(d.sc))} · ${d.s}</div></div></div>${o}<div class="ft"><span>${money(d.oi)} OI</span><span>${money(d.v)} 24h</span><span>${d.n} mkts</span></div></a>`}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){tabs();let a=pool();side(a);if(st.sc)a=a.filter(d=>(st.b=="All"?d.b:d.sc)==st.sc);
+const k=st.sort;a=[...a].sort((x,y)=>k=="t"?x.e.localeCompare(y.e):y[k]-x[k]);
+document.getElementById("h").textContent=st.sc?short(st.sc):st.b=="All"?"All in-scope markets":st.b;
+document.getElementById("m").textContent=a.length.toLocaleString()+" series · "+money(sum(a))+" OI";
+document.getElementById("g").innerHTML=a.length?a.slice(0,st.lim).map(card).join(""):`<div class="empty">No markets match.</div>`;
+document.getElementById("more").style.display=a.length>st.lim?"block":"none"}
+document.getElementById("q").oninput=e=>{st.q=e.target.value;st.lim=60;render()};
+document.getElementById("sort").onchange=e=>{st.sort=e.target.value;render()};
+document.getElementById("more").onclick=()=>{st.lim+=60;render()};
+render();
+</script></body></html>
