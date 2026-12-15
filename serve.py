@@ -24,10 +24,11 @@ def main():
         print("Pulling every open Kalshi market (about 30-60s)...")
         subprocess.run(py + [str(ROOT / "scripts/kalshi_taxonomy.py"), "--refresh"], check=True)
     subprocess.run(py + [str(ROOT / "scripts/build_site.py")], check=True)
+    subprocess.run(py + [str(ROOT / "scripts/build_movers.py")], check=True)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "site"))
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), handler)
     url = f"http://localhost:{a.port}"
-    print(f"Serving {url}  (Ctrl+C to stop)")
+    print(f"Serving {url}  and  {url}/movers.html  (Ctrl+C to stop)")
     if not a.no_open:
         webbrowser.open(url)
     try:

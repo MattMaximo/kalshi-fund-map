@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalshi big movers</title>
+<style>
+:root{--g:#00B67A;--gd:#009966;--r:#d23b5a;--tx:#0f1115;--mu:#6b7280;--ln:#eceef1;--soft:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;color:var(--tx);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--ln)}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;color:var(--g);letter-spacing:-.5px}.logo span{color:var(--tx);font-weight:600;font-size:13px;margin-left:8px;opacity:.6}
+.search{flex:1;min-width:200px;max-width:420px;display:flex;align-items:center;background:var(--soft);border-radius:999px;padding:8px 14px;gap:8px}
+.search input{border:0;background:transparent;outline:0;font-size:14px;width:100%}
+.asof{margin-left:auto;font-size:12px;color:var(--mu)}.asof a{color:var(--gd);font-weight:600;text-decoration:none;margin-left:10px}
+.ctl{display:flex;gap:8px;align-items:center;padding:0 20px 12px;flex-wrap:wrap}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--mu);cursor:pointer}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:#374151;white-space:nowrap}
+.chip.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+select{border:1px solid var(--ln);border-radius:999px;padding:6px 10px;font-size:13px;background:#fff}
+label.tg{font-size:13px;color:#374151;display:flex;gap:6px;align-items:center;cursor:pointer}
+main{padding:16px 20px}
+.sum{color:var(--mu);font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;transition:box-shadow .15s}
+.card:hover{box-shadow:0 4px 18px rgba(0,0,0,.07)}
+.ttl{font-weight:650;font-size:15px;line-height:1.3}
+.oc{font-size:13px;color:#374151}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.mv{font-size:26px;font-weight:800;letter-spacing:-.5px}.up{color:var(--gd)}.dn{color:var(--r)}
+.ft{font-size:13px;color:var(--mu)}.ft b{color:var(--tx)}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);border-top:1px solid var(--ln);padding-top:8px;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;color:var(--mu)}.sib{font-size:11px;background:var(--soft);border-radius:6px;padding:2px 6px;color:#374151}
+.more{display:block;margin:20px auto;border:1px solid var(--ln);background:#fff;border-radius:999px;padding:10px 22px;font-weight:600;cursor:pointer}
+.empty{color:var(--mu);padding:40px;text-align:center}
+.note{font-size:12px;color:var(--mu);padding:0 20px 20px}
+</style></head><body>
+<header><div class="top"><div class="logo">kalshi<span>big movers</span></div>
+<div class="search">🔍<input id="q" placeholder="Search markets…"></div>
+<div class="asof" id="asof"></div></div>
+<div class="ctl">
+<div class="seg" id="win"><button data-w="d1" class="on">24 hours</button><button data-w="d7">7 days</button></div>
+<div class="seg" id="dir"><button data-d="all" class="on">All</button><button data-d="up">Rising</button><button data-d="dn">Falling</button></div>
+<select id="min"><option value="0.04">Move ≥ 4¢</option><option value="0.07" selected>Move ≥ 7¢</option><option value="0.10">Move ≥ 10¢</option><option value="0.20">Move ≥ 20¢</option></select>
+<select id="oi"><option value="5000">Any size</option><option value="25000" selected>OI ≥ 25K</option><option value="100000">OI ≥ 100K</option><option value="1000000">OI ≥ 1M</option></select>
+<label class="tg"><input type="checkbox" id="scope" checked> Fund scope only</label>
+</div><div class="ctl" id="chips"></div></header>
+<main><div class="sum" id="sum"></div><div class="grid" id="g"></div><button class="more" id="more">Show more</button></main>
+<div class="note">Noise filters: markets with ≥5K contracts open, spreads ≤10¢, real volume during the move (≥250 contracts in 24h / ≥1,000 over 7 days), closing more than 3 days out. Moves use bid/ask midpoints, not single last trades. One card per event (its biggest mover); "+N more" means other outcomes in that event also moved. OI = open contracts ($1 payout each).</div>
+<script>
+const D=__DATA__;
+let st={w:"d1",dir:"all",min:0.07,oi:25000,scope:true,b:"All",q:"",lim:48};
+const fmt=x=>x>=1e6?(x/1e6).toFixed(1)+"M":x>=1e3?Math.round(x/1e3)+"K":Math.round(x)+"";
+const c=x=>Math.round(x*100)+"¢";
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+document.getElementById("asof").innerHTML="As of "+D.asof+" · "+D.scanned.toLocaleString()+" liquid markets scanned<a href='index.html'>Market map →</a>";
+function bucket(r){return r.inn?(r.b||r.cat):"Out of scope: "+(r.cat||"Other")}
+function pool(){const q=st.q.toLowerCase();return D[st.w].filter(r=>{const v=r[st.w];if(Math.abs(v)<st.min||r.oi<st.oi)return false;if(st.scope&&!r.inn)return false;if(st.dir=="up"&&v<0||st.dir=="dn"&&v>0)return false;if(q&&!(r.e+" "+r.o+" "+r.t+" "+r.sc).toLowerCase().includes(q))return false;return true})}
+function spark(a,up){const p=a.map((v,i)=>[i,v]).filter(x=>x[1]!=null);if(p.length<2)return"";const lo=Math.min(...p.map(x=>x[1])),hi=Math.max(...p.map(x=>x[1])),rg=Math.max(hi-lo,.02),W=110,H=34,n=a.length-1;
+const pts=p.map(([i,v])=>`${(i/n*W).toFixed(1)},${(H-3-(v-lo)/rg*(H-6)).toFixed(1)}`).join(" ");return `<svg width="${W}" height="${H}"><polyline points="${pts}" fill="none" stroke="${up?"#00B67A":"#d23b5a"}" stroke-width="2" stroke-linejoin="round"/></svg>`}
+function card(r){const v=r[st.w],up=v>0,from=r.now-v;
+return `<a class="card" href="${r.u}" target="_blank" rel="noopener"><div class="ttl">${esc(r.e)}</div><div class="oc">${esc(r.o)}</div>
+<div class="row"><div><div class="mv ${up?"up":"dn"}">${up?"▲ +":"▼ "}${Math.round(v*100)}¢</div><div class="ft">${c(from)} → <b>${c(r.now)}</b></div></div>${spark(r.sp,up)}</div>
+<div class="meta"><span>${fmt(r.oi)} OI</span><span>${fmt(st.w=="d1"?r.v1:r.v7)} vol ${st.w=="d1"?"24h":"7d"}</span><span>closes ${r.close}</span></div>
+<div class="tag">${esc(bucket(r))}${r.sib?` <span class="sib">+${r.sib} more moved</span>`:""}</div></a>`}
+function chips(a){const g={};D[st.w].filter(r=>!st.scope||r.inn).forEach(r=>{g[bucket(r)]=1});const el=document.getElementById("chips");el.innerHTML="";
+["All",...Object.keys(g).sort()].forEach(b=>{const e=document.createElement("button");e.className="chip"+(st.b==b?" on":"");e.textContent=b;e.onclick=()=>{st.b=b;st.lim=48;render()};el.appendChild(e)})}
+function render(){chips();let a=pool();if(st.b!="All")a=a.filter(r=>bucket(r)==st.b);
+const ups=a.filter(r=>r[st.w]>0).length;document.getElementById("sum").textContent=`${a.length} events moved ${Math.round(st.min*100)}¢+ over ${st.w=="d1"?"24 hours":"7 days"} · ${ups} rising, ${a.length-ups} falling`;
+document.getElementById("g").innerHTML=a.length?a.slice(0,st.lim).map(card).join(""):`<div class="empty">Nothing moved that much with these filters.</div>`;
+document.getElementById("more").style.display=a.length>st.lim?"block":"none"}
+document.querySelectorAll("#win button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#win button").forEach(x=>x.classList.remove("on"));b.classList.add("on");st.w=b.dataset.w;st.b="All";st.lim=48;render()});
+document.querySelectorAll("#dir button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#dir button").forEach(x=>x.classList.remove("on"));b.classList.add("on");st.dir=b.dataset.d;render()});
+document.getElementById("min").onchange=e=>{st.min=+e.target.value;render()};
+document.getElementById("oi").onchange=e=>{st.oi=+e.target.value;render()};
+document.getElementById("scope").onchange=e=>{st.scope=e.target.checked;st.b="All";render()};
+document.getElementById("q").oninput=e=>{st.q=e.target.value;st.lim=48;render()};
+document.getElementById("more").onclick=()=>{st.lim+=48;render()};
+render();
+</script></body></html>
