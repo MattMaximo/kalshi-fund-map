@@ -1,0 +1,148 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalshi low-liquidity screen</title>
+<style>
+:root{--g:#00B67A;--gd:#009966;--r:#d23b5a;--o:#e8833a;--y:#d6a400;--tx:#0f1115;--mu:#6b7280;--ln:#eceef1;--soft:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;color:var(--tx);background:#fff}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--ln)}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;color:var(--g);letter-spacing:-.5px}.logo span{color:var(--tx);font-weight:600;font-size:13px;margin-left:8px;opacity:.6}
+.search{flex:1;min-width:200px;max-width:420px;display:flex;align-items:center;background:var(--soft);border-radius:999px;padding:8px 14px;gap:8px}
+.search input{border:0;background:transparent;outline:0;font-size:14px;width:100%}
+.asof{margin-left:auto;font-size:12px;color:var(--mu);text-align:right}.asof a{color:var(--gd);font-weight:600;text-decoration:none;margin-left:10px}
+.ctl{display:flex;gap:8px;align-items:center;padding:0 20px 10px;flex-wrap:wrap}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--mu);cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+select{border:1px solid var(--ln);border-radius:999px;padding:6px 10px;font-size:13px;background:#fff;max-width:240px}
+label.tg{font-size:13px;color:#374151;display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+main{padding:14px 20px}
+.explain{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5;margin-bottom:14px;color:#1f2937}
+.explain summary{font-weight:700;cursor:pointer;list-style:none}.explain summary::-webkit-details-marker{display:none}
+.explain summary:after{content:" ▾";color:var(--mu)}
+.explain p{margin:8px 0}.explain .bt{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.bt div{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:13px}.bt b{font-size:15px}
+.sum{color:var(--mu);font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .15s}
+.card:hover{box-shadow:0 4px 18px rgba(0,0,0,.07)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.t0{background:#fde8ec;color:var(--r)}.t1{background:#fdeedf;color:#b35a14}.t2{background:#fbf3d0;color:#8a6a00}
+.cat{background:var(--soft);color:#374151;font-weight:600}.in{background:#e3f7ef;color:var(--gd)}.out{background:var(--soft);color:var(--mu);font-weight:600}
+.pmb{background:#e8efff;color:#2950c7}
+.ttl{font-weight:650;font-size:15px;line-height:1.3;text-decoration:none}.ttl:hover{text-decoration:underline}
+.subt{font-size:12px;color:var(--mu);margin-top:-4px}
+table.mk{width:100%;border-collapse:collapse;font-size:13px}
+table.mk td{padding:4px 0;border-top:1px solid var(--ln);vertical-align:top}
+table.mk td.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
+.lb{color:#374151}.mu{color:var(--mu)}
+.gp{font-size:11px;border-radius:6px;padding:1px 5px;margin-left:4px;font-weight:700}
+.gp.pos{background:#e3f7ef;color:var(--gd)}.gp.neg{background:#fde8ec;color:var(--r)}.gp.flat{background:var(--soft);color:var(--mu)}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);border-top:1px solid var(--ln);padding-top:8px;gap:8px;flex-wrap:wrap}
+.meta b{color:var(--tx);font-weight:600}
+.fv{font-size:12px;color:#374151;background:var(--soft);border-radius:8px;padding:6px 8px}.fv a{color:var(--gd);font-weight:600;text-decoration:none}
+.fv.none{color:var(--mu)}
+.err{font-size:12px;color:var(--mu)}.err b{color:var(--tx)}
+.note2{font-size:11px;color:var(--mu)}
+.more{display:block;margin:20px auto;border:1px solid var(--ln);background:#fff;border-radius:999px;padding:10px 22px;font-weight:600;cursor:pointer}
+.empty{color:var(--mu);padding:40px;text-align:center}
+.note{font-size:12px;color:var(--mu);padding:0 20px 24px;line-height:1.5}
+table.gaps{width:100%;border-collapse:collapse;font-size:13px}
+table.gaps th{text-align:left;font-size:12px;color:var(--mu);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:#fff}
+table.gaps td{padding:9px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+table.gaps td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.gaps a{color:var(--gd);font-weight:600;text-decoration:none}
+.big{font-weight:800;font-size:15px}
+.wrap{overflow-x:auto}
+</style></head><body>
+<header><div class="top"><div class="logo">kalshi<span>low-liquidity screen</span></div>
+<div class="search">🔍<input id="q" placeholder="Search events, outcomes, tickers…"></div>
+<div class="asof" id="asof"></div></div>
+<div class="ctl">
+<div class="seg" id="view"><button data-v="cards" class="on">Markets</button><button data-v="gaps">Biggest gaps vs Polymarket</button></div>
+<div class="seg" id="tier"></div>
+<select id="sort"><option value="err">Sort: highest expected error</option><option value="oi">Sort: most open interest</option><option value="gap">Sort: biggest Polymarket gap</option><option value="spr">Sort: tightest spread</option><option value="soon">Sort: resolves soonest</option><option value="vol">Sort: lowest volume</option></select>
+</div>
+<div class="ctl">
+<select id="cat"></select><select id="bucket"></select><select id="fvsel"></select>
+<label class="tg"><input type="checkbox" id="scope"> Fund scope only</label>
+<label class="tg"><input type="checkbox" id="hasfv"> Has fair-value source</label>
+<label class="tg"><input type="checkbox" id="haspm"> Has Polymarket match</label>
+</div></header>
+<main>
+<details class="explain" id="explain" open><summary>Why these markets? (Kalshi's calibration study in plain English)</summary>
+<p>Kalshi studied how accurate its prices were across all resolved markets. Accuracy is measured with a <b>Brier score</b>: the average squared gap between the price and what actually happened (0 = perfect, 0.25 = a coin flip). Overall prices are very accurate, but <b>accuracy collapses when an event has little trading</b>:</p>
+<div class="bt" id="bt"></div>
+<p>Error is also higher further from resolution (about 0.087 three months out vs about 0.02 at close) and in low-attention categories like <i>Mentions</i>. Every event below is in the three worst volume tiers. <b>Low liquidity means a higher chance the price is wrong, but also wider spreads and less size you can actually trade</b>, so compare the outside fair-value source to the <i>ask</i> you would pay, not the midpoint.</p>
+<p class="note2">Volume tier uses total event dollar volume, approximated as lifetime contracts × last price (the API reports contracts, not dollars). Kalshi's public API has no trader counts, so volume is the only liquidity proxy here. The category/horizon error shown on each card comes from the paper's Table 1.</p>
+</details>
+<div class="sum" id="sum"></div>
+<div id="out"></div><button class="more" id="more">Show more</button></main>
+<div class="note" id="note"></div>
+<script>
+const D=__DATA__;
+const R=D.rows,FV=D.fv,T=D.tiers;
+let st={v:"cards",tier:-1,sort:"err",cat:"All",bk:"All",fv:"all",scope:false,hasfv:false,haspm:false,q:"",lim:60};
+const fmt=x=>x>=1e6?(x/1e6).toFixed(1)+"M":x>=1e3?(x>=1e4?Math.round(x/1e3):(x/1e3).toFixed(1))+"K":Math.round(x)+"";
+const c=x=>Math.round(x*100)+"¢";
+const c1=x=>(Math.round(x*1000)/10).toFixed(1).replace(/\.0$/,"")+"¢";
+const sg=x=>(x>0?"+":x<0?"−":"±")+Math.abs(Math.round(x*1000)/10).toFixed(1).replace(/\.0$/,"")+"¢";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const maxgap=r=>r.pm.length?Math.max(...r.pm.map(m=>Math.abs(m.gap))):-1;
+const ps=D.pstats||{};
+document.getElementById("asof").innerHTML=`Kalshi snapshot ${esc(D.snap)}${D.poly?` · Polymarket checked ${esc(D.built)}`:" · Polymarket check skipped"}<a href="movers.html">Big movers →</a><a href="index.html">Market map →</a>`;
+document.getElementById("bt").innerHTML=T.map((t,i)=>`<div>${esc(t.n)} event volume: <b>${t.br.toFixed(4)}</b>${i==3?" (not shown)":""}</div>`).join("")+`<div>Unique traders &lt;20: <b>0.0366</b> · 20–100: <b>0.0255</b> · 100–1,000: <b>0.0156</b></div>`;
+// tier buttons
+const tierEl=document.getElementById("tier");
+[["All tiers",-1],...T.slice(0,3).map((t,i)=>[t.n,i])].forEach(([n,i])=>{const b=document.createElement("button");b.textContent=n;b.dataset.t=i;if(i==-1)b.className="on";b.onclick=()=>{tierEl.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");st.tier=+i;st.lim=60;render()};tierEl.appendChild(b)});
+function opts(el,label,vals){el.innerHTML=`<option value="All">${label}: all</option>`+vals.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join("")}
+const cnt=k=>{const m={};R.forEach(r=>{const v=k(r);if(v)m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+opts(document.getElementById("cat"),"Category",cnt(r=>r.cat).map(([k,n])=>[k,`${k} (${n})`]));
+opts(document.getElementById("bucket"),"Fund bucket",cnt(r=>r.b).map(([k,n])=>[k,`${k} (${n})`]));
+const fvc=cnt(r=>r.fv>=0?String(r.fv):"");
+document.getElementById("fvsel").innerHTML=`<option value="all">Fair-value source: any</option>`+fvc.map(([k,n])=>`<option value="${k}">${esc(FV[+k].n)} (${n})</option>`).join("")+`<option value="-1">None obvious (${R.filter(r=>r.fv<0).length})</option>`;
+function pool(){const q=st.q.toLowerCase();return R.filter(r=>{
+ if(st.tier>=0&&r.tier!=st.tier)return false;if(st.cat!="All"&&r.cat!=st.cat)return false;if(st.bk!="All"&&r.b!=st.bk)return false;
+ if(st.fv!="all"&&String(r.fv)!=st.fv)return false;if(st.scope&&!r.inn)return false;if(st.hasfv&&r.fv<0)return false;if(st.haspm&&!r.pm.length)return false;
+ if(q&&!(r.e+" "+r.sub+" "+r.et+" "+r.cat+" "+r.b+" "+r.mk.map(m=>m.l).join(" ")).toLowerCase().includes(q))return false;return true})}
+const sorters={err:(a,b)=>b.br-a.br||(b.cbr||0)-(a.cbr||0)||b.oi-a.oi,oi:(a,b)=>b.oi-a.oi,gap:(a,b)=>maxgap(b)-maxgap(a)||b.oi-a.oi,spr:(a,b)=>a.spr-b.spr||b.oi-a.oi,soon:(a,b)=>a.d-b.d,vol:(a,b)=>a.vol-b.vol||b.oi-a.oi};
+function gapChip(m){const cls=Math.abs(m.gap)<0.015?"flat":m.gap>0?"pos":"neg";return `<span class="gp ${cls}" title="Polymarket ${c1(m.pb)}–${c1(m.pa)} (mid ${c1(m.pmid)}) vs Kalshi mid ${c1(m.km)}">Poly ${c1(m.pmid)} ${sg(m.gap)}</span>`}
+function card(r){const pm={};r.pm.forEach(m=>pm[m.t]=m);const f=r.fv>=0?FV[r.fv]:null;
+ const rows=r.mk.map(m=>`<tr><td class="lb">${esc(m.l)}${pm[m.t]?gapChip(pm[m.t]):""}</td><td class="p">${c(m.b)} / <b>${c(m.a)}</b></td><td class="p mu">${Math.round((m.a-m.b)*100)}¢ spr</td></tr>`).join("");
+ return `<div class="card"><div class="pills"><span class="pill t${r.tier}">${esc(T[r.tier].n)} vol</span><span class="pill cat">${esc(r.cat)}</span>${r.inn?`<span class="pill in">Fund scope</span>`:`<span class="pill out">Out of scope</span>`}${r.pm.length?`<span class="pill pmb">Polymarket match</span>`:""}</div>
+ <a class="ttl" href="${r.u}" target="_blank" rel="noopener">${esc(r.e)}</a>${r.sub?`<div class="subt">${esc(r.sub)}${r.b?" · "+esc(r.b):""}</div>`:(r.b?`<div class="subt">${esc(r.b)}</div>`:"")}
+ <table class="mk"><tr><td class="mu" style="border:0">Outcome (YES)</td><td class="p mu" style="border:0">bid / ask</td><td style="border:0"></td></tr>${rows}</table>
+ ${r.more>0?`<div class="note2">+${r.more} more tradeable outcome${r.more>1?"s":""} on Kalshi</div>`:""}
+ <div class="meta"><span>≈$<b>${fmt(r.vol)}</b> event vol</span><span><b>${fmt(r.oi)}</b> OI</span><span><b>${fmt(r.v24)}</b> 24h</span><span>resolves in <b>${r.d<10?r.d.toFixed(1):Math.round(r.d)}d</b></span></div>
+ <div class="err">Paper error at close for this tier: <b>${r.br.toFixed(4)}</b>${r.cbr!=null?` · ${esc(r.cat)} at ${D.horizons[r.hz]}: <b>${r.cbr.toFixed(3)}</b>`:""}</div>
+ <div class="fv ${f?"":"none"}">${f?`Fair value: <a href="${f.u}" target="_blank" rel="noopener">${esc(f.n)}</a> — ${esc(f.w)}`:"Fair value: none obvious"}</div>
+ ${r.lad?`<div class="note2">Ladder collapsed: +${r.lad} similar date${r.lad>1?"s":""} in this series hidden</div>`:""}</div>`}
+function gapRows(a){const L=[];a.forEach(r=>r.pm.forEach(m=>L.push([r,m])));L.sort((x,y)=>Math.abs(y[1].gap)-Math.abs(x[1].gap));return L}
+function gapTable(L){return `<div class="wrap"><table class="gaps"><tr><th>#</th><th>Kalshi market</th><th>Kalshi bid / ask</th><th>Polymarket bid / ask</th><th>Gap (Poly − Kalshi mid)</th><th>Edge after Kalshi spread (before fees)</th><th>Tier</th><th>Links</th></tr>`+
+ L.slice(0,st.lim).map(([r,m],i)=>`<tr><td class="mu">${i+1}</td><td><b>${esc(r.e)}</b><br>${esc(m.l)} <span class="mu">· ${esc(m.t)}</span><br><span class="note2">matched to “${esc(m.pt)}” → ${esc(m.pl)} (${esc(m.how)})</span></td>
+ <td class="n">${c1(m.kb)} / ${c1(m.ka)}<br><span class="mu">mid ${c1(m.km)}${m.fr?"":" · snapshot"}</span></td><td class="n">${c1(m.pb)} / ${c1(m.pa)}<br><span class="mu">mid ${c1(m.pmid)} · $${fmt(m.pv)} vol</span></td>
+ <td class="n big" style="color:${Math.abs(m.gap)<0.015?"var(--mu)":m.gap>0?"var(--gd)":"var(--r)"}">${sg(m.gap)}</td>
+ <td class="n">${m.edge>0?`<b>${sg(m.edge).replace("+","")}</b> buying ${m.side} on Kalshi`:`<span class="mu">none (inside spread)</span>`}</td>
+ <td><span class="pill t${r.tier}">${esc(T[r.tier].n)}</span></td><td><a href="${r.u}" target="_blank" rel="noopener">Kalshi</a> · <a href="${m.pu}" target="_blank" rel="noopener">Polymarket</a></td></tr>`).join("")+`</table></div>`}
+function render(){let a=pool();const out=document.getElementById("out"),more=document.getElementById("more");
+ const nm=a.reduce((s,r)=>s+r.n,0),npm=a.filter(r=>r.pm.length).length;
+ if(st.v=="gaps"){const L=gapRows(a);const pos=L.filter(x=>x[1].edge>0).length;
+  document.getElementById("sum").textContent=D.poly?`${L.length} Kalshi markets matched to Polymarket in ${npm} events (filters applied) · ${pos} where the Polymarket mid sits outside Kalshi's bid/ask. Gap > 0 means Polymarket prices YES higher.`:"Polymarket cross-check was skipped in this build.";
+  out.innerHTML=L.length?gapTable(L):`<div class="empty">No Polymarket matches with these filters.</div>`;more.style.display=L.length>st.lim?"block":"none";return}
+ a.sort(sorters[st.sort]);
+ document.getElementById("sum").textContent=`${a.length.toLocaleString()} events · ${nm.toLocaleString()} tradeable markets · ${a.filter(r=>r.fv>=0).length.toLocaleString()} with a fair-value source · ${npm} with a Polymarket match`;
+ out.innerHTML=a.length?`<div class="grid">${a.slice(0,st.lim).map(card).join("")}</div>`:`<div class="empty">Nothing matches these filters.</div>`;
+ more.style.display=a.length>st.lim?"block":"none"}
+document.querySelectorAll("#view button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#view button").forEach(x=>x.classList.remove("on"));b.classList.add("on");st.v=b.dataset.v;st.lim=60;render()});
+const on=(id,ev,fn)=>document.getElementById(id).addEventListener(ev,e=>{fn(e.target);st.lim=60;render()});
+on("sort","change",t=>st.sort=t.value);on("cat","change",t=>st.cat=t.value);on("bucket","change",t=>st.bk=t.value);on("fvsel","change",t=>st.fv=t.value);
+on("scope","change",t=>st.scope=t.checked);on("hasfv","change",t=>st.hasfv=t.checked);on("haspm","change",t=>st.haspm=t.checked);on("q","input",t=>st.q=t.value);
+document.getElementById("more").onclick=()=>{st.lim+=60;render()};
+const ex=D.excluded||{};
+document.getElementById("note").innerHTML=`<b>Filters.</b> A market is shown if it is open, has a bid, an ask between 1¢ and 99¢, a spread of 20¢ or less, is not pinned at the extremes (bid ≥ 97¢ or ask ≤ 3¢ leaves nothing to earn), and resolves more than 2 days out. Combos/parlays are skipped. Events are shown only if their total dollar volume is under $200K and they have traded at least 10 contracts (never-traded events are just a market maker's quote). Excluded: ${Object.entries(ex).map(([k,v])=>`${esc(k)} ${v.toLocaleString()}`).join(" · ")}.<br>
+<b>Ladders.</b> Repetitive series (hourly/daily/weekly, and crypto/macro/commodity/weather series with 5+ open dates) show one card per series, the date with the most open interest; the card says how many dates are hidden.<br>
+<b>Polymarket check.</b> ${D.poly?`Searched the top ${ps["events searched"]||0} low-liquidity events by open interest in Elections, Politics, Sports, Entertainment and Crypto, plus ${ps["game events looked up"]||0} NFL/NBA/NHL games by team code and date. A match needs the same question (title overlap, no conflicting words such as nominee vs winner or top 4 vs top 6, same numbers, same season or deadline) and exactly one matching outcome; Polymarket books wider than 10¢ are ignored. Matched Kalshi prices were re-read at build time so both venues are compared at about the same moment. Precision over recall: many real matches are missed (numeric thresholds, spreads/totals, differently worded questions). "Edge" is the Polymarket mid minus the Kalshi ask (or Kalshi bid minus the Polymarket mid for NO), before trading fees on either venue (Kalshi's taker fee is up to about 2¢ per contract near 50¢). Always read both venues' rules before treating a gap as an edge.`:"Skipped in this build."}<br>
+<b>OI</b> = open contracts ($1 payout each). Prices in ¢ per $1 contract. Not investment advice; nothing here places orders.`;
+render();
+</script></body></html>

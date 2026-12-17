@@ -15,6 +15,8 @@ python3 serve.py
 This pulls every open market from Kalshi's public API (no account needed, ~30–60s), rebuilds the page and opens `http://localhost:8765`.
 
 - Big movers dashboard: `http://localhost:8765/movers.html` (biggest 24h and 7-day odds swings, noise-filtered)
+- Low-liquidity screen: `/lowliq.html` (thin markets where Kalshi's own research finds prices are least reliable, tagged with an outside fair-value source, plus a Polymarket cross-check)
+- Calibration study: run `python3 -I scripts/calib_run.py` once (slow: hours; resumable), then open `/calibration.html`
 - `python3 serve.py --no-refresh`: reuse the last pull (instant)
 - `python3 serve.py --port 9000`: use a different port
 
